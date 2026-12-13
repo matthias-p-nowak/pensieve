@@ -5,6 +5,7 @@
 - MUST keep documentation concise and avoid duplicating requirement text across multiple docs; prefer references to canonical sections.
 - MUST list options and ask the user only when a blocking decision exists and cannot be inferred from context.
 - When multiple blocking decisions are needed, MUST ask exactly one multiple-choice decision at a time and proceed to the next only after the prior answer.
+- Multiple-choice options MUST be numbered in the message text so the user can select one by typing its number; do not rely only on interactive UI controls.
 - For major new or changed functionality, MUST first promote the requirement/behavior to docs/design.md before implementation, and MUST record the implemented outcome in docs/architecture.md afterward (same task).
 
 

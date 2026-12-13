@@ -9,6 +9,12 @@ Pensieve is implemented in Go and targets Windows and Linux. Running `pensieve` 
 
 All transports provide the same Pensieve MCP capabilities. Keep transport selection at the process boundary so storage and tool behavior do not depend on the transport. The MCP specification describes Streamable HTTP and the backwards-compatibility path for HTTP+SSE in its [transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). These decisions satisfy [accepted request R-001](requests.md#r-001--cross-platform-go-mcp-server).
 
+Use the official [`github.com/modelcontextprotocol/go-sdk`](https://github.com/modelcontextprotocol/go-sdk) for MCP protocol handling and its stdio, Streamable HTTP, and legacy SSE transports. Apply Bearer validation as HTTP middleware around both HTTP transports; use a verifier for the configured static token.
+
+For `pensieve serve`, use `/mcp` for Streamable HTTP and `/sse` plus `/message` for legacy HTTP+SSE. Listen on `127.0.0.1:8080` by default; require an explicit `--listen` address to bind beyond loopback. Validate request `Origin` headers and require a statically configured Bearer token for HTTP MCP requests. This satisfies [accepted requests R-015](requests.md#r-015--bearer-protected-http-access) and [R-016](requests.md#r-016--static-bearer-token).
+
+Store the token in a per-user global JSON config file, resolved under the operating system's user configuration directory: `${XDG_CONFIG_HOME:-$HOME/.config}/pensieve/config.json` on Linux and `%APPDATA%\Pensieve\config.json` on Windows. Use a `bearer_token` field and keep this file separate from the per-user database. This satisfies [accepted request R-017](requests.md#r-017--bearer-token-in-global-config).
+
 ## Per-user database
 
 Use one persistent SQLite database per local OS user profile. Store it in the user's application data directory:
@@ -17,6 +23,12 @@ Use one persistent SQLite database per local OS user profile. Store it in the us
 - Windows: `%LOCALAPPDATA%\Pensieve\pensieve.db`.
 
 This keeps the database out of the project directory and away from cache/config locations. This is one database per user profile on each machine; cross-device synchronization is a separate feature.
+
+## SQLite driver and builds
+
+Use `modernc.org/sqlite` through Go's `database/sql` interface. It is a CGo-free SQLite port with FTS5 enabled in its generated build and supports Windows and Linux targets, allowing Go cross-compilation without a target C compiler. The earlier `mattn/go-sqlite3` spike confirmed FTS5 but is not the selected application driver; that driver requires CGO and a C compiler. See the [modernc package documentation](https://pkg.go.dev/modernc.org/sqlite) and [mattn build requirements](https://github.com/mattn/go-sqlite3#compilation).
+
+Enable SQLite WAL mode when initializing the database. WAL allows readers to continue while a writer is active, though writes are still serialized. Keep the database on a local filesystem; WAL is not suitable when processes on different hosts share the database over a network filesystem. Leave SQLite's default synchronous setting unchanged. See [SQLite WAL behavior](https://www.sqlite.org/wal.html).
 
 ## Search results
 
@@ -48,6 +60,4 @@ Document and section IDs are stable string ULIDs, including in MCP tool inputs a
 
 ### Open decisions
 
-- HTTP routes and listen address/port defaults for both HTTP transports.
-- Authentication method and configuration for HTTP mode.
-- How the executable and SQLite driver will be built and distributed for both operating systems.
+- Release packaging and delivery method for Windows and Linux binaries; this does not block local builds or implementation.

@@ -55,3 +55,15 @@ Document and section identifiers exposed to MCP clients are stable string ULIDs.
 ## R-014 — Identifiers returned by remember
 
 `remember` returns both the created document ID and its section IDs. See [design](design.md#memory-writes) for the normalized response behavior.
+
+## R-015 — Bearer-protected HTTP access
+
+`pensieve serve` supports remote access and requires Bearer authorization for HTTP MCP requests. See [design](design.md#server-and-transports) for listener defaults and the remaining token provisioning choice.
+
+## R-016 — Static Bearer token
+
+HTTP Bearer authorization uses a statically configured shared token rather than an OAuth authorization server. See [design](design.md#server-and-transports) for the remaining secret configuration choice.
+
+## R-017 — Bearer token in global config
+
+Store the static Bearer token in Pensieve's per-user global configuration file, not in project-local configuration. See [design](design.md#server-and-transports) for the path and format.

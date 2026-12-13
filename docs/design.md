@@ -13,7 +13,7 @@ Use the official [`github.com/modelcontextprotocol/go-sdk`](https://github.com/m
 
 For `pensieve serve`, use `/mcp` for Streamable HTTP and `/sse` plus `/message` for legacy HTTP+SSE. Listen on `127.0.0.1:8080` by default; require an explicit `--listen` address to bind beyond loopback. Validate request `Origin` headers and require a statically configured Bearer token for HTTP MCP requests. This satisfies [accepted requests R-015](requests.md#r-015--bearer-protected-http-access) and [R-016](requests.md#r-016--static-bearer-token).
 
-Store the token in a per-user global JSON config file, resolved under the operating system's user configuration directory: `${XDG_CONFIG_HOME:-$HOME/.config}/pensieve/config.json` on Linux and `%APPDATA%\Pensieve\config.json` on Windows. Use a `bearer_token` field and keep this file separate from the per-user database. This satisfies [accepted request R-017](requests.md#r-017--bearer-token-in-global-config).
+Store the token in a per-user global JSON config file, resolved under the operating system's user configuration directory: `${XDG_CONFIG_HOME:-$HOME/.config}/pensieve/config.json` on Linux and `%APPDATA%\Pensieve\config.json` on Windows. Use a `bearer_token` field and keep this file separate from the per-user database. If the token is absent, `pensieve serve` generates 32 cryptographically random bytes, stores the encoded token, and prints it once to standard error. Create the config directory and file with user-only access where supported. These behaviors satisfy [accepted requests R-017](requests.md#r-017--bearer-token-in-global-config) and [R-018](requests.md#r-018--generate-token-on-first-http-start).
 
 ## Per-user database
 
@@ -60,4 +60,4 @@ Document and section IDs are stable string ULIDs, including in MCP tool inputs a
 
 ### Open decisions
 
-- Release packaging and delivery method for Windows and Linux binaries; this does not block local builds or implementation.
+No blocking design decisions remain. Initial releases will use portable binaries in platform archives on GitHub Releases; installers and package-manager distribution can follow later.

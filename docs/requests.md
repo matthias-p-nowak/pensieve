@@ -67,3 +67,7 @@ HTTP Bearer authorization uses a statically configured shared token rather than 
 ## R-017 — Bearer token in global config
 
 Store the static Bearer token in Pensieve's per-user global configuration file, not in project-local configuration. See [design](design.md#server-and-transports) for the path and format.
+
+## R-018 — Generate token on first HTTP start
+
+If the global config has no Bearer token, `pensieve serve` generates a random token, saves it in the config, and prints it once for the user to copy into the MCP client. See [design](design.md#server-and-transports) for details.

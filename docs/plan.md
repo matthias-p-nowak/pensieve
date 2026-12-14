@@ -175,7 +175,7 @@ Result data (also returned as a JSON text content block):
 
 ## Proposed storage tables
 
-Keep document metadata separate from searchable text sections. A remembered entry is one document with one section; an imported document can have several sections. This is a v1 sketch, not a finalized migration.
+Keep document metadata separate from searchable text sections. A remembered or imported document can have one or more sections. This is a v1 sketch, not a finalized migration.
 
 ```sql
 CREATE TABLE documents (
@@ -193,7 +193,7 @@ CREATE TABLE sections (
   ordinal              INTEGER NOT NULL,
   heading              TEXT,
   heading_level        INTEGER,
-  parent_section_id    TEXT REFERENCES sections(id),
+  parent_section_id    TEXT REFERENCES sections(id) ON DELETE CASCADE,
   body                 TEXT NOT NULL,
   source_start          INTEGER,
   source_end            INTEGER,
@@ -216,4 +216,4 @@ For imported files, store parsed or extracted section text and available metadat
 
 ## Status
 
-The interface and storage choices above record the current agreed plan. They are not implementation behavior until built and reflected in `docs/architecture.md`.
+The initial server and storage slice is implemented. See [architecture](architecture.md) for the implemented behavior.

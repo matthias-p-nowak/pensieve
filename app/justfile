@@ -1,0 +1,7 @@
+# Build the pensieve executable in this directory.
+build:
+    go build -o pensieve ./cmd/pensieve
+
+# Run the HTTP MCP server on port 8082.
+serve:
+    go run ./cmd/pensieve serve --listen :8082

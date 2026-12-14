@@ -32,3 +32,4 @@ config.local.json
 .DS_Store
 Thumbs.db
 previous_work/
+tmp/

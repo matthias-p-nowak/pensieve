@@ -95,3 +95,7 @@ Provide `pensieve config` to show settings with the Bearer token redacted, and `
 ## R-024 — Root URL for Streamable HTTP
 
 The root URL of `pensieve serve` is an alias for the Streamable HTTP MCP endpoint, so browser clients that normalize a server URL to `/` can connect. The `/mcp` route remains supported. See [design](design.md#server-and-transports).
+
+## R-025 — Clarify persistent memory tool behavior
+
+Tool descriptions clarify that Pensieve memory persists across conversations, when searching it may help, that search terms should be drawn from the user's wording or known memory without guessed qualifiers, that concise FTS5 queries can be shortened or varied after no matches, that an empty search means no match for that query (not that the store is empty), and that a memory is saved only when `remember` succeeds. See [design](design.md#memory-tools).

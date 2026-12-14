@@ -29,9 +29,9 @@ type Server struct {
 func New(db *store.DB) *Server {
 	s := &Server{db: db}
 	s.mcp = mcp.NewServer(&mcp.Implementation{Name: "pensieve", Version: "0.1.0"}, &mcp.ServerOptions{Logger: slog.Default()})
-	mcp.AddTool(s.mcp, &mcp.Tool{Name: "search_memory", Description: "Search saved memories using an FTS5 query. Read selected results for full content."}, s.search)
+	mcp.AddTool(s.mcp, &mcp.Tool{Name: "search_memory", Description: "Search Pensieve's persistent, cross-conversation memory for saved information that may help answer the user, especially their preferences, plans, past experiences, or earlier discussions. The store is not limited to the current conversation. For a search, use a few distinctive words from the user's wording or known memory; do not add guessed qualifiers. Space-separated query terms are ANDed, so extra words can hide a match. If there are no results, retry with fewer or different terms. No results for one query do not mean the store has no memories. For general or time-sensitive facts, use your knowledge or web search unless saved user context may help. Use read_memory to retrieve full selected results."}, s.search)
 	mcp.AddTool(s.mcp, &mcp.Tool{Name: "read_memory", Description: "Read full memory sections by their stable section IDs."}, s.read)
-	mcp.AddTool(s.mcp, &mcp.Tool{Name: "remember", Description: "Save text for future conversations."}, s.remember)
+	mcp.AddTool(s.mcp, &mcp.Tool{Name: "remember", Description: "Save the supplied text in Pensieve's persistent memory so it remains available in future conversations; memory is not limited to the current session. A memory is stored only when this tool call succeeds."}, s.remember)
 	return s
 }
 
@@ -130,7 +130,7 @@ func (s *Server) serveHTTP(ctx context.Context, listener net.Listener, token str
 
 // SearchInput contains FTS query and optional metadata filters.
 type SearchInput struct {
-	Query    string   `json:"query" jsonschema:"FTS5 query expression"`
+	Query    string   `json:"query" jsonschema:"FTS5 query expression. Use a few distinctive words from the user's wording or known memory; do not add guessed qualifiers. Space-separated terms are AND, so extra words can hide matches. Retry with fewer or different terms if there are no matches."`
 	Category string   `json:"category,omitempty" jsonschema:"Exact case-insensitive category filter"`
 	Tags     []string `json:"tags,omitempty" jsonschema:"Match memories with any listed tag"`
 	Limit    int      `json:"limit,omitempty" jsonschema:"Maximum results; defaults to 12"`

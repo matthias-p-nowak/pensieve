@@ -13,11 +13,11 @@ The `tools/list` response contains definitions like these:
   "tools": [
     {
       "name": "search_memory",
-      "description": "Search saved memories for facts, ideas, plans, experiences, or skills. Use when needed information is missing from the current context. Returns short matches; call read_memory to get full content.",
+      "description": "Search Pensieve's persistent, cross-conversation memory for saved information that may help answer the user, especially their preferences, plans, past experiences, or earlier discussions. The store is not limited to the current conversation. An empty result means this query found no matches; it does not mean the store has no memories. For general or time-sensitive facts, use your knowledge or web search unless saved user context may help. Use read_memory to retrieve full selected results.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "query": { "type": "string", "description": "An FTS5 query. Space-separated phrases mean AND; FTS5 operators and quoted phrases are supported." },
+          "query": { "type": "string", "description": "An FTS5 query. Use a few distinctive words from the user's wording or known memory; do not add guessed qualifiers. Space-separated terms mean AND, so extra words can hide matches. Retry with fewer or different terms if there are no matches. FTS5 operators and quoted phrases are supported." },
           "category": { "type": "string", "description": "Optional exact category filter; matching ignores letter case." },
           "tags": { "type": "array", "items": { "type": "string" }, "description": "Return memories matching any of these tags." },
           "limit": { "type": "integer", "minimum": 1, "default": 12, "description": "Maximum matches to return; uses the supplied value or defaults to 12." }
@@ -40,7 +40,7 @@ The `tools/list` response contains definitions like these:
     },
     {
       "name": "remember",
-      "description": "Save information for future conversations. Store the supplied text as a memory; a saved thought or search result is not automatically a verified fact.",
+      "description": "Save the supplied text in Pensieve's persistent memory so it remains available in future conversations; memory is not limited to the current session. A memory is stored only when this tool call succeeds; a saved thought or search result is not automatically a verified fact.",
       "inputSchema": {
         "type": "object",
         "properties": {
